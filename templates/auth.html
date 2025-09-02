@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brahmand AI - Authorization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #000005;
+            --primary-glow: #00aeff;
+            --secondary-glow: #ff00ff;
+            --text-primary: #e0f8ff;
+            --text-secondary: #a0c8d8;
+            --glass-bg: rgba(0, 10, 20, 0.4);
+            --border-color: rgba(0, 174, 255, 0.3);
+            --error-color: #ff3b3b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        /* --- NEW: Keyframes for the 4.5 second entry animation --- */
+        @keyframes initial-entry-animation {
+            0% {
+                opacity: 0;
+                transform: scale(0.1) rotateY(30deg);
+            }
+            80% {
+                opacity: 1;
+                transform: scale(1.05) rotateY(0deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg);
+            }
+        }
+
+        /* --- MODIFICATION 1: Applied the new entry animation --- */
+        .auth-flipper-container {
+            perspective: 3000px;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 1rem;
+            /* This animation will run for 4.5s when the page loads */
+            animation: initial-entry-animation 4.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+        }
+        
+        .auth-flipper {
+            position: relative;
+            width: 100%;
+            height: 580px; 
+            transform-style: preserve-3d;
+            transition: transform 4.5s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        .auth-flipper-container.is-flipped .auth-flipper {
+            transform: rotateY(180deg) rotateX(5deg);
+        }
+
+        .auth-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 2.5rem 2rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 0 40px rgba(0, 174, 255, 0.2), inset 0 0 20px rgba(0, 174, 255, 0.1);
+            backface-visibility: hidden;
+            /* --- MODIFICATION 2: Removed the old, faster animation --- */
+            /* animation: fadeInUp 1s cubic-bezier(0.165, 0.84, 0.44, 1); */
+        }
+        
+        /* This keyframe is no longer used, but can be kept or deleted */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-back {
+            transform: rotateY(180deg);
+        }
+
+        .auth-card h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .auth-card .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-glow);
+            box-shadow: 0 1px 0 var(--primary-glow);
+        }
+
+        .input-field:focus + i {
+            color: var(--primary-glow);
+        }
+        
+        .input-field:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 1000px var(--bg-color) inset !important;
+            -webkit-text-fill-color: var(--text-primary) !important;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background-size: 200% 200%;
+            background-image: linear-gradient(45deg, var(--secondary-glow), var(--primary-glow), var(--secondary-glow));
+            animation: gradient-flow 4s ease infinite;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+        }
+        
+        @keyframes gradient-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .auth-btn:hover {
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+        
+        .auth-btn:active {
+            transform: translateY(0);
+        }
+
+        .switch-form-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .switch-form-text .switch-link {
+            color: var(--primary-glow);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: text-shadow 0.3s;
+        }
+
+        .switch-form-text .switch-link:hover {
+            text-shadow: 0 0 5px var(--primary-glow);
+        }
+        
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: -1rem;
+            margin-bottom: 1rem;
+            min-height: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="auth-flipper-container">
+        <div class="auth-flipper">
+            <div class="auth-card auth-front">
+                <form id="loginForm">
+                    <h1>Engage Interface</h1>
+                    <p class="subtitle">Authorize your access to Brahmand AI</p>
+                    
+                    <div class="input-group">
+                        <input type="email" id="loginEmail" class="input-field" placeholder="Callsign (Email)" required>
+                        <i class="fas fa-user-astronaut"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" class="input-field" placeholder="Passkey (Password)" required>
+                        <i class="fas fa-key"></i>
+                    </div>
+                    
+                    <div class="error-message" id="loginError"></div>
+                    
+                    <button type="submit" class="auth-btn">Authorize</button>
+                    
+                    <p class="switch-form-text">
+                        No clearance? <span class="switch-link" data-flip-target="signup">Initiate Signup</span>
+                    </p>
+                </form>
+            </div>
+
+            <div class="auth-card auth-back">
+                <form id="signupForm">
+                    <h1>Create Profile</h1>
+                    <p class="subtitle">Register for cosmic exploration</p>
+                    
+                    <div class="input-group">
+                        <input type="text" id="signupUsername" class="input-field" placeholder="Designation (Username)" required>
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="email" id="signupEmail" class="input-field" placeholder="Secure Channel (Email)" required>
+                        <i class="fas fa-at"></i>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="signupPassword" class="input-field" placeholder="Encryption Key (Password)" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="password" id="signupConfirmPassword" class="input-field" placeholder="Confirm Key" required>
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    
+                    <div class="error-message" id="signupError"></div>
+
+                    <button type="submit" class="auth-btn">Register Identity</button>
+
+                    <p class="switch-form-text">
+                        Already registered? <span class="switch-link" data-flip-target="login">Engage Interface</span>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Particle Background Animation ---
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particlesArray;
+
+            const mouse = {
+                x: null,
+                y: null,
+                radius: (canvas.height / 120) * (canvas.width / 120)
+            }
+
+            window.addEventListener('mousemove', (event) => {
+                mouse.x = event.x;
+                mouse.y = event.y;
+            });
+
+            class Particle {
+                constructor(x, y, directionX, directionY, size, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.directionX = directionX;
+                    this.directionY = directionY;
+                    this.size = size;
+                    this.color = color;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                    ctx.fillStyle = 'rgba(0, 174, 255, 0.3)';
+                    ctx.fill();
+                }
+                update() {
+                    if (this.x > canvas.width || this.x < 0) {
+                        this.directionX = -this.directionX;
+                    }
+                    if (this.y > canvas.height || this.y < 0) {
+                        this.directionY = -this.directionY;
+                    }
+                    this.x += this.directionX;
+                    this.y += this.directionY;
+                    this.draw();
+                }
+            }
+
+            function initParticles() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 9000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = (Math.random() * 2) + 1;
+                    let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                    let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                    let directionX = (Math.random() * .4) - .2;
+                    let directionY = (Math.random() * .4) - .2;
+                    let color = '#8C5523';
+                    particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+                }
+            }
+
+            function animateParticles() {
+                requestAnimationFrame(animateParticles);
+                ctx.clearRect(0, 0, innerWidth, innerHeight);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                }
+                connectParticles();
+            }
+
+            function connectParticles() {
+                let opacityValue = 1;
+                for (let a = 0; a < particlesArray.length; a++) {
+                    for (let b = a; b < particlesArray.length; b++) {
+                        let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) +
+                            ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                        if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                            opacityValue = 1 - (distance / 20000);
+                            ctx.strokeStyle = `rgba(0, 174, 255, ${opacityValue * 0.2})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                canvas.width = innerWidth;
+                canvas.height = innerHeight;
+                mouse.radius = ((canvas.height / 120) * (canvas.width / 120));
+                initParticles();
+            });
+            
+            initParticles();
+            animateParticles();
+
+            // --- Form Flipping Logic ---
+            const flipperContainer = document.querySelector('.auth-flipper-container');
+            const switchLinks = document.querySelectorAll('.switch-link');
+
+            switchLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    flipperContainer.classList.toggle('is-flipped');
+                });
+            });
+
+            // --- Form Submission & Validation Logic ---
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const loginError = document.getElementById('loginError');
+            const signupError = document.getElementById('signupError');
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                loginError.textContent = '';
+                // Simulate login logic
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                if (email && password) {
+                    console.log('Attempting login with:', { email, password });
+                    loginForm.querySelector('.auth-btn').textContent = 'Authorizing...';
+                    // Simulate API call
+                    setTimeout(() => {
+                        loginForm.querySelector('.auth-btn').textContent = 'Access Granted!';
+                         // Redirect to the main chat page
+                        window.location.href = '/chat';
+                    }, 1500);
+                } else {
+                    loginError.textContent = 'Callsign and Passkey are required.';
+                }
+            });
+
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                signupError.textContent = '';
+
+                const username = document.getElementById('signupUsername').value;
+                const email = document.getElementById('signupEmail').value;
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+                if (password !== confirmPassword) {
+                    signupError.textContent = 'Encryption keys do not match.';
+                    return;
+                }
+                
+                if (username && email && password) {
+                     console.log('Attempting signup with:', { username, email, password });
+                     signupForm.querySelector('.auth-btn').textContent = 'Registering...';
+                     // Simulate successful signup
+                     setTimeout(() => {
+                         signupForm.querySelector('.auth-btn').textContent = 'Registration Complete!';
+                         
+                         // Redirect to the main chat page
+                         window.location.href = '/chat';
+
+                     }, 1500);
+                } else {
+                    signupError.textContent = 'All fields are required.';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

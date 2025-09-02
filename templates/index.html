@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Circuit AI | The 4D Reality Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+            }
+        }
+    </script>
+    
+    <script type="module" src="/static/main.js" defer></script>
+    <style>
+        :root {
+            --bg-color: #000005;
+            --primary-glow: #00aeff;
+            --secondary-glow: #ff00ff;
+            --text-primary: #e0f8ff;
+            --text-secondary: #a0c8d8;
+            --glass-bg: rgba(0, 10, 20, 0.3);
+            --border-color: rgba(0, 174, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-color);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-primary);
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            outline: none;
+        }
+
+        /* --- INTRO ANIMATION: CLOUDS REVEAL --- */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10000;
+            pointer-events: none;
+            background: #000;
+            opacity: 1;
+            transition: opacity 2s ease-out 4s;
+        }
+        .cloud {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background-image: url('https://i.imgur.com/kG05s.png'); /* Generic cloud texture */
+            background-repeat: no-repeat;
+            background-size: cover;
+            opacity: 0;
+            filter: blur(20px) brightness(1.5);
+            mix-blend-mode: screen;
+            animation: fadeIn 3s forwards, moveCloud 5s ease-out forwards;
+        }
+        #cloud1 { top: -25%; left: -25%; animation-delay: 0s, 0.5s; background-position: 0% 0%; }
+        #cloud2 { bottom: -25%; right: -25%; animation-delay: 0.2s, 0.5s; background-position: 100% 100%; }
+        #cloud3 { top: -25%; right: -25%; animation-delay: 0.4s, 0.5s; background-position: 50% 50%;}
+        
+        @keyframes fadeIn { to { opacity: 0.6; } }
+        @keyframes moveCloud {
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        /* --- MAIN UI CONTAINER --- */
+        #ui-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            opacity: 0;
+            animation: uiFadeIn 2s ease-in 4.5s forwards;
+        }
+        @keyframes uiFadeIn { to { opacity: 1; } }
+
+        /* --- CONVERSATION / CHAT --- */
+        #conversation-container {
+            width: 100%;
+            max-width: 700px;
+            height: 50vh;
+            display: flex;
+            flex-direction: column-reverse;
+            overflow-y: auto;
+            padding: 1rem;
+            -webkit-mask-image: linear-gradient(to top, black 70%, transparent 100%);
+            mask-image: linear-gradient(to top, black 70%, transparent 100%);
+        }
+        #streamTranscription {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 1.5rem;
+        }
+        .chat-message {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            max-width: 80%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0, 174, 255, 0.1);
+            animation: messageFadeIn 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+        }
+        @keyframes messageFadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .user-message { align-self: flex-end; }
+        .bot-message { align-self: flex-start; }
+        .message-header { font-weight: 700; color: var(--primary-glow); margin-bottom: 0.5rem; }
+        .message-content { line-height: 1.6; color: var(--text-secondary); }
+
+        /* --- CORE INTERACTION --- */
+        #core-interaction {
+            position: relative;
+            width: 100%;
+            height: 25vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #recordBtn {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: white;
+            z-index: 10;
+            cursor: pointer;
+            font-size: 2.5rem;
+            transition: transform 0.3s;
+        }
+        #recordBtn:hover:not(:disabled) { transform: scale(1.1); }
+        #recordBtn:disabled { cursor: not-allowed; opacity: 0.7; }
+
+        #llmBotStatus {
+            position: absolute;
+            bottom: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-shadow: 0 0 5px var(--primary-glow);
+        }
+
+        audio { display: none; }
+    </style>
+</head>
+<body>
+    <canvas id="three-canvas"></canvas>
+
+    <div id="intro-overlay">
+        <div id="cloud1" class="cloud"></div>
+        <div id="cloud2" class="cloud"></div>
+        <div id="cloud3" class="cloud"></div>
+    </div>
+    
+    <main id="ui-container">
+        <section id="conversation-container">
+            <div id="streamTranscription">
+                </div>
+        </section>
+
+        <section id="core-interaction">
+            <button id="recordBtn">
+                <span id="btnIcon"><i class="fas fa-microphone"></i></span>
+            </button>
+            <div id="llmBotStatus">INITIALIZING REALITY INTERFACE...</div>
+        </section>
+        
+        <audio id="llmBotAudio"></audio>
+    </main>
+</body>
+</html>
